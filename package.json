@@ -63,9 +63,6 @@
     "sequelize": "^6.37.8"
   },
   "overrides": {
-    "captains-log": {
-      "semver": "^7.8.6"
-    },
     "mocha": {
       "glob": "^15.0.9",
       "minimatch": "^11.0.21"
@@ -77,7 +74,6 @@
     "qs": "^6.17.2",
     "sails": {
       "compression": "^1.8.2",
-      "express": "^4.22.3",
       "semver": "^7.8.6"
     },
     "sequelize": {
@@ -89,8 +85,7 @@
     },
     "sqlite3": {
       "tar": "^8.1.12"
-    },
-    "waterline-utils": "^1.4.8"
+    }
   },
   "directories": {
     "test": "test"

@@ -35,6 +35,7 @@ module.exports.datastores = {
     },
 
     memory: {
-        adapter: 'sails-memory'
+        adapter: 'sails-disk',
+        inMemoryOnly: true
     }
 };

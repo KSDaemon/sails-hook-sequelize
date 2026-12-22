@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
         postgres:
-            image: postgres:10
+            image: postgres:18
             env:
                 POSTGRES_USER: postgres
                 POSTGRES_PASSWORD: postgres
@@ -27,10 +27,10 @@ jobs:
                 --health-retries 5
     strategy:
       matrix:
-        node-version: [16, 18]
+        node-version: [22, 24]
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
@@ -44,6 +44,7 @@ jobs:
       - name: Create test coverage report
         run: ./node_modules/nyc/bin/nyc.js report --reporter=lcovonly
       - name: Coveralls
-        uses: coverallsapp/github-action@master
+        uses: coverallsapp/github-action@v2.3.8
+        if: matrix.node-version == 24
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}

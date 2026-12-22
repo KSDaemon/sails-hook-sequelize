@@ -7,15 +7,15 @@
     "isHook": true
   },
   "scripts": {
-    "lint": "node ./node_modules/.bin/eslint index.js test/*.js test/unit/*.js",
-    "lint:fix": "node ./node_modules/.bin/eslint --fix index.js test/*.js test/unit/*.js",
+    "lint": "eslint index.js test/*.js test/unit/*.js",
+    "lint:fix": "npm run lint -- --fix",
     "test": "NODE_ENV=test nyc mocha --exit test/overall.test.js",
     "cover": "nyc report",
-    "pretest": "cd ./test/fixtures/v0.11-app && npm i --prefix ./ && cd - && cd ./test/fixtures/v0.12-app && npm i --prefix ./ && cd -",
+    "pretest": "npm ci --prefix test/fixtures/v0.11-app --no-audit && npm ci --prefix test/fixtures/v0.12-app --no-audit",
     "posttest": "git checkout -- test/fixtures/v1.x-sqlite3-app/db/sequelize.sqlite && git checkout -- test/fixtures/v1.x-sequelize-waterline-app/db/sequelize.sqlite"
   },
   "engines": {
-    "node": ">=12.0.0"
+    "node": "^22.13.0 || >=24"
   },
   "nyc": {
     "include": [
@@ -43,26 +43,54 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "coveralls": "^3.1.1",
+    "@eslint/js": "^10.0.1",
     "decache": "^4.6.2",
-    "eslint": "^8.15.0",
-    "istanbul": "^0.4.5",
-    "json3": "^3.3.3",
-    "minimatch": "^5.0.1",
-    "mocha": "^10.0.0",
-    "nyc": "^15.1.0",
-    "pg": "^8.11.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "mocha": "^12.0.3",
+    "nyc": "^18.0.0",
+    "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
-    "sails": "^1.5.6",
-    "sails-hook-orm": "^4.0.1",
-    "sails-memory": "^0.10.7",
+    "rc": "^1.2.8",
+    "sails": "^1.5.18",
+    "sails-disk": "^2.1.2",
+    "sails-hook-orm": "^4.0.3",
     "should": "^13.2.3",
-    "sqlite3": "^5.1.6",
-    "supertest": "^6.3.3"
+    "sqlite3": "^6.0.1"
   },
   "dependencies": {
     "cls-hooked": "^4.2.2",
-    "sequelize": "^6.32.1"
+    "sequelize": "^6.37.8"
+  },
+  "overrides": {
+    "captains-log": {
+      "semver": "^7.8.6"
+    },
+    "mocha": {
+      "glob": "^15.0.9",
+      "minimatch": "^11.0.21"
+    },
+    "nyc": {
+      "glob": "^15.0.9",
+      "minimatch": "^11.0.21"
+    },
+    "qs": "^6.17.2",
+    "sails": {
+      "compression": "^1.8.2",
+      "express": "^4.22.3",
+      "semver": "^7.8.6"
+    },
+    "sequelize": {
+      "uuid": "^11.1.1"
+    },
+    "skipper": {
+      "body-parser": "^1.20.9",
+      "semver": "^7.8.6"
+    },
+    "sqlite3": {
+      "tar": "^8.1.12"
+    },
+    "waterline-utils": "^1.4.8"
   },
   "directories": {
     "test": "test"

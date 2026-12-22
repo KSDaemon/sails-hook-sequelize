@@ -1,5 +1,7 @@
-{
-    "extends": "eslint:recommended",
+const js = require('@eslint/js');
+const globals = require('globals');
+
+module.exports = [js.configs.recommended, {
     "rules": {
         "indent": ["error", 4, {"SwitchCase": 1}],
         "quotes": ["error", "single"],
@@ -31,20 +33,15 @@
         "space-infix-ops": "warn",
         "space-unary-ops": ["warn", { "words": true, "nonwords": false }]
     },
-    "parserOptions": {
-        "ecmaVersion": 6,
-        "sourceType": "module"
-    },
-    "env": {
-        "es6": true,
-        "commonjs": true,
-        "node": true,
-        "mocha": true
-    },
-    "globals": {
-        "Sequelize": true,
-        "Image": true,
-        "User": true,
-        "Group": true
+    languageOptions: {
+        sourceType: 'commonjs',
+        globals: {
+            ...globals.node,
+            ...globals.mocha,
+            Sequelize: 'readonly',
+            Image: 'readonly',
+            User: 'readonly',
+            Group: 'readonly'
+        }
     }
-}
+}];

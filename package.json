@@ -1,8 +1,11 @@
 {
   "name": "sails-hook-sequelize",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "Sails.js hook to use sequelize ORM",
   "main": "index.js",
+  "files": [
+    "index.js"
+  ],
   "sails": {
     "isHook": true
   },

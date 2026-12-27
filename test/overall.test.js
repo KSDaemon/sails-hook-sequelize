@@ -36,4 +36,7 @@ describe('Sails.js Sequelize hook test suite', () => {
     require('./bootstrap.v1.x-sequelize-waterline.test');
     clean();
 
+    require('./bootstrap.v1.x-datastore-config.test');
+    clean();
+
 });

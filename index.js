@@ -83,7 +83,7 @@ module.exports = sails => {
                 }
 
                 self.defineModels(models, connections);
-                self.migrateSchema(next, connections, models);
+                self.migrateSchema(next, connections);
             });
         },
 
@@ -95,7 +95,7 @@ module.exports = sails => {
 
         initConnections() {
             const connections = {};
-            let connection, connectionName;
+            let connection, connectionName, dialect;
 
             // Try to read settings from old Sails then from the new.
             // 0.12: sails.config.connections & sails.config.models.connection
@@ -111,14 +111,19 @@ module.exports = sails => {
             for (connectionName in datastores) {
                 connection = datastores[connectionName];
 
+                // `dialect` can be set in connection.options or in the connection itself
+                dialect = (connection.options && connection.options.dialect) || connection.dialect;
+
                 // Skip waterline and possible non sequelize connections
-                if (connection.adapter || !(connection.dialect || connection.options.dialect)) {
+                if (connection.adapter || !dialect) {
                     continue;
                 }
 
                 if (!connection.options) {
                     connection.options = {};
                 }
+
+                connection.options.dialect = dialect;
 
                 // If custom log function is specified, use it for SQL logging or use sails logger of defined level
                 if (typeof connection.options.logging === 'string' && connection.options.logging !== '') {
@@ -216,14 +221,9 @@ module.exports = sails => {
             }
         },
 
-        migrateSchema(next, connections, models) {
-            let connectionDescription, cn, migrate, forceSyncFlag, alterFlag;
+        migrateSchema(next, connections) {
+            let migrate, forceSyncFlag, alterFlag;
             const syncTasks = [];
-
-            // Try to read settings from old Sails then from the new.
-            // 0.12: sails.config.connections
-            // 1.00: sails.config.datastores
-            const datastores = sails.config.connections || sails.config.datastores;
 
             migrate = sails.config.models.migrate;
             sails.log.verbose('Models migration strategy: ' + migrate);
@@ -245,48 +245,34 @@ module.exports = sails => {
                         alterFlag = false;
                 }
 
-                for (cn in datastores) {
-                    (function (connectionName) {
-                        var syncConnectionName = connectionName;
-                        connectionDescription = datastores[syncConnectionName];
+                Object.entries(connections).forEach(([connectionName, connection]) => {
+                    const sync = () => connection.sync({ force: forceSyncFlag, alter: alterFlag });
 
-                        // Skip waterline and possible non sequelize connections
-                        if (connectionDescription.adapter ||
-                            !(connectionDescription.dialect || connectionDescription.options.dialect)) {
-                            return;
-                        }
+                    sails.log.verbose('Migrating schema in \'' + connectionName + '\' connection');
 
-                        sails.log.verbose('Migrating schema in \'' + connectionName + '\' connection');
-
-                        if (connectionDescription.dialect === 'postgres') {
-
-                            syncTasks.push(connections[syncConnectionName].showAllSchemas().then(schemas => {
-                                let modelName, modelDef, tableSchema;
-
-                                for (modelName in models) {
-                                    modelDef = models[modelName];
-                                    tableSchema = modelDef.options.schema || '';
-
-                                    if (tableSchema !== '' && schemas.indexOf(tableSchema) < 0) { // there is no schema in db for model
-                                        connections[syncConnectionName].createSchema(tableSchema);
-                                        schemas.push(tableSchema);
-                                    }
-                                }
-                                return connections[syncConnectionName].sync({ force: forceSyncFlag, alter: alterFlag });
-                            }));
-
-                        } else {
-                            syncTasks.push(connections[syncConnectionName].sync({
-                                force: forceSyncFlag,
-                                alter: alterFlag
-                            }));
-                        }
-                    }(cn));
-                }
+                    if (connection.getDialect() === 'postgres') {
+                        syncTasks.push(this.createSchemas(connection).then(sync));
+                    } else {
+                        syncTasks.push(sync());
+                    }
+                });
 
                 Promise.all(syncTasks).then(() => next()).catch(e => next(e));
 
             }
+        },
+
+        // Create the schemas used by the models of this connection, if they are not in db yet
+        createSchemas(connection) {
+            return connection.showAllSchemas().then(schemas => {
+                // showAllSchemas() leaves out the public schema
+                const existing = ['public', ...schemas];
+                const missing = Object.values(connection.models)
+                    .map(model => model.options.schema)
+                    .filter(schema => schema && !existing.includes(schema));
+
+                return Promise.all([...new Set(missing)].map(schema => connection.createSchema(schema)));
+            });
         }
     };
 };
